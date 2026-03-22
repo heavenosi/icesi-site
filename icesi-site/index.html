@@ -1,0 +1,886 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ICESI — Director</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;1,400&family=Suisse+Int%27l:wght@300;400&display=swap" rel="stylesheet" />
+  <style>
+    /* ─── RESET & BASE ─── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #ffffff;
+      --fg: #111111;
+      --muted: #888888;
+      --accent: #111111;
+      --nav-height: 52px;
+      --font-sans: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+      --font-serif: 'EB Garamond', Georgia, serif;
+    }
+
+    html { font-size: 14px; scroll-behavior: smooth; }
+
+    body {
+      background: transparent;
+      color: var(--fg);
+      font-family: var(--font-sans);
+      font-weight: 300;
+      letter-spacing: 0.01em;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    html {
+      background: var(--bg);
+    }
+
+    a { color: inherit; text-decoration: none; }
+
+    /* ─── STICKY HEADER ─── */
+    header {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 100;
+      height: var(--nav-height);
+      background: none !important;
+      display: flex;
+      align-items: center;
+      padding: 0 100px;
+      border-bottom: none;
+      transition: none;
+    }
+
+    nav {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    /* All 4 items evenly distributed across full width */
+    .nav-all {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      list-style: none;
+    }
+
+    .nav-all li a {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--fg);
+      transition: color 0.2s;
+      white-space: nowrap;
+      mix-blend-mode: difference;
+      filter: invert(0);
+    }
+
+    /* Override mix-blend on photo/info pages so text stays black */
+    body.page-photo .nav-all li a,
+    body.page-info .nav-all li a {
+      mix-blend-mode: normal;
+    }
+
+    /* ICESI name — always full black */
+    .nav-all li:first-child a {
+      color: var(--fg);
+      letter-spacing: 0.12em;
+    }
+
+    .nav-all li a:hover,
+    .nav-all li a.active { color: var(--fg); }
+
+    /* ─── PAGE WRAPPER ─── */
+    main {
+      padding-top: 0;
+    }
+
+    /* ─── SECTION VISIBILITY ─── */
+    .page-section { display: none; }
+    .page-section.active { display: block; }
+
+    /* ═══════════════════════════════════════
+       VIDEO PAGE — scroll snap layout
+    ═══════════════════════════════════════ */
+    #video-page {
+      cursor: pointer;
+      height: calc(100vh - var(--nav-height));
+      overflow-y: scroll;
+      -webkit-overflow-scrolling: touch;
+      background: var(--bg);
+    }
+
+    .video-grid {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .video-item {
+      height: calc(100vh - var(--nav-height));
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 0 120px;
+    }
+
+    /* GIF / image thumbnail */
+    .video-thumb-wrap {
+      cursor: default;
+      position: relative;
+      width: 68%;
+      margin: 0 auto;
+      aspect-ratio: 4/3;
+      overflow: hidden;
+      background: #0a0a0a;
+      display: block;
+    }
+
+    .video-thumb-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: opacity 0.4s ease;
+    }
+
+    .video-item:hover .video-thumb-wrap img {
+      opacity: 0.88;
+    }
+
+    .video-meta {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      padding: 0;
+      pointer-events: none;
+    }
+
+    .video-artist {
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+      text-transform: uppercase;
+      color: #ffffff;
+    }
+
+    .video-title {
+      font-size: 20px;
+      font-weight: 400;
+      letter-spacing: 0.01em;
+      color: #ffffff;
+    }
+
+    /* ═══════════════════════════════════════
+       PHOTO PAGE — custom editorial layout
+    ═══════════════════════════════════════ */
+    #photo-page {
+      display: none;
+      background: var(--bg);
+      padding-top: var(--nav-height);
+    }
+
+    #photo-page.active {
+      display: block;
+      height: auto;
+    }
+
+    .photo-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+      padding: 40px 80px 80px;
+    }
+
+    .photo-row {
+      display: flex;
+      gap: 0;
+      line-height: 0;
+    }
+
+    .photo-row.full .photo-item {
+      width: 100%;
+    }
+
+    .photo-row.half .photo-item {
+      width: 50%;
+    }
+
+    .photo-item {
+      display: block;
+      overflow: hidden;
+      line-height: 0;
+    }
+
+    .photo-item img {
+      width: 100%;
+      height: 100%;
+      display: block;
+      object-fit: cover;
+      transition: opacity 0.3s;
+    }
+
+    .photo-item:hover img { opacity: 0.9; }
+
+    /* ═══════════════════════════════════════
+       INFO PAGE — renellmedrano.com/information
+    ═══════════════════════════════════════ */
+    #info-page {
+      background: var(--bg);
+      padding-top: var(--nav-height);
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 60px 20px 80px;
+    }
+
+    .info-layout {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 40px 80px;
+      align-items: start;
+    }
+
+    .info-bio {
+      font-size: 13px;
+      line-height: 1.7;
+      font-weight: 300;
+      max-width: 560px;
+    }
+
+    .info-bio p + p { margin-top: 1em; }
+
+    .info-side {
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+    }
+
+    .info-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      padding: 10px 0;
+      border-bottom: 1px solid #e8e8e8;
+    }
+
+    .info-row:first-child { border-top: 1px solid #e8e8e8; }
+
+    .info-label {
+      font-size: 11px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .info-value {
+      font-size: 13px;
+      font-weight: 300;
+      text-align: right;
+    }
+
+    .info-value a:hover { text-decoration: underline; }
+
+    /* ─── PLACEHOLDER / DEMO CONTENT ─── */
+    .placeholder-img {
+      background: #e8e8e8;
+      width: 100%;
+    }
+
+    /* ─── SCROLL FADE IN ─── */
+    .fade-in {
+      opacity: 1;
+      transform: none;
+      transition: opacity 0.6s ease, transform 0.6s ease;
+    }
+    .fade-in.visible {
+      opacity: 1;
+      transform: none;
+    }
+
+    /* ─── RESPONSIVE ─── */
+    @media (max-width: 768px) {
+
+      /* Header */
+      header { padding: 0 20px; }
+      .nav-all li a { font-size: 9px; letter-spacing: 0.06em; }
+
+      /* Video page */
+      #video-page { height: calc(100vh - var(--nav-height)); }
+      .video-item { padding: 0 16px; }
+      .video-thumb-wrap { width: 100%; }
+      .video-artist { font-size: 14px; }
+      .video-title { font-size: 14px; }
+
+      /* Photo page */
+      .photo-grid { padding: 24px 16px 48px; }
+      .photo-row.half { flex-direction: column; }
+      .photo-row.half .photo-item { width: 100%; }
+      .photo-row.full .photo-item { width: 100%; }
+
+      /* Info page */
+      #info-page { padding: 40px 20px 60px; }
+      .info-layout { grid-template-columns: 1fr; gap: 32px; }
+      .info-bio { font-size: 13px; }
+
+      /* Lightbox */
+      .lightbox-img { max-width: 95vw; max-height: 80vh; }
+      .lightbox-close { top: 12px; right: 16px; font-size: 11px; }
+    }
+
+    @media (max-width: 480px) {
+      .nav-all li:nth-child(2),
+      .nav-all li:nth-child(3),
+      .nav-all li:nth-child(4) { display: none; }
+      .nav-all { justify-content: flex-start; gap: 32px; }
+
+      /* Show a hamburger-style simple nav on very small screens */
+      .nav-all li:first-child { display: block; }
+      .nav-all li:nth-child(2),
+      .nav-all li:nth-child(3),
+      .nav-all li:nth-child(4) { display: block; }
+      .nav-all { gap: 20px; }
+      .nav-all li a { font-size: 8px; }
+    }
+
+    /* ─── LIGHTBOX ─── */
+    .lightbox {
+      display: flex;
+      position: fixed;
+      inset: 0;
+      z-index: 1000;
+      background: rgba(0,0,0,0.92);
+      align-items: center;
+      justify-content: center;
+      cursor: zoom-out;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.5s ease;
+    }
+
+    .lightbox.open {
+      opacity: 1;
+      pointer-events: all;
+    }
+
+    .lightbox-img {
+      max-width: 90vw;
+      max-height: 90vh;
+      object-fit: contain;
+      display: block;
+      cursor: default;
+      opacity: 0;
+      transform: scale(0.92);
+      transform-origin: center center;
+      transition: opacity 0.35s ease, transform 0.35s ease;
+    }
+
+    .lightbox.open .lightbox-img {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    .lightbox-close {
+      position: absolute;
+      top: 20px;
+      right: 24px;
+      font-size: 13px;
+      font-weight: 400;
+      letter-spacing: 0.08em;
+      color: #ffffff;
+      cursor: pointer;
+      text-transform: uppercase;
+      background: none;
+      border: none;
+      padding: 8px;
+      opacity: 0.7;
+      transition: opacity 0.2s;
+    }
+
+    .lightbox-close:hover { opacity: 1; }
+
+    .photo-item { cursor: zoom-in; }
+
+    /* ─── PHOTO FADE IN ON SCROLL ─── */
+    .photo-item img {
+      opacity: 0;
+      transition: opacity 0.5s ease;
+    }
+
+    .photo-item img.loaded {
+      opacity: 1;
+    }
+
+    /* ─── PAGE TRANSITIONS ─── */
+    .page-section {
+      display: none;
+      opacity: 0;
+      transition: opacity 0.4s ease;
+    }
+
+    .page-section.active {
+      display: block;
+      opacity: 0;
+    }
+
+    .page-section.visible {
+      opacity: 1;
+    }
+
+    #photo-page.active {
+      display: block;
+      height: auto;
+    }
+
+    /* ─── VIDEO SNAP FADE ─── */
+    .video-item {
+      opacity: 0;
+      transition: opacity 0.6s ease;
+    }
+
+    .video-item.in-view {
+      opacity: 1;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ─── HEADER ─── -->
+  <header id="site-header">
+    <nav>
+      <ul class="nav-all">
+        <li><a href="#" data-page="video" id="nav-home">ICESI</a></li>
+        <li><a href="#" data-page="video" class="active">Video</a></li>
+        <li><a href="#" data-page="photo">Photo</a></li>
+        <li><a href="#" data-page="info">Info</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <!-- ─── MAIN ─── -->
+  <main>
+
+    <!-- ══ VIDEO PAGE ══ -->
+    <section id="video-page" class="page-section active">
+      <div class="video-grid" id="video-grid">
+
+        <!-- Each item: replace href with your actual YouTube link when ready -->
+
+                                <div class="video-item fade-in">
+          <div class="video-thumb-wrap">
+            <a href="https://www.youtube.com" target="_blank">
+              <img src="assets/Lil_Baby-WHAM.jpg" alt="Lil Baby - WHAM" />
+            </a>
+            <div class="video-meta">
+              <span class="video-artist">LIL BABY</span>
+              <span class="video-title">WHAM</span>
+            </div>
+          </div>
+        </div>
+
+                                <div class="video-item fade-in">
+          <div class="video-thumb-wrap">
+            <a href="https://www.youtube.com" target="_blank">
+              <img src="assets/City_Girls-RAW.jpg" alt="City Girls - RAW" />
+            </a>
+            <div class="video-meta">
+              <span class="video-artist">CITY GIRLS</span>
+              <span class="video-title">RAW</span>
+            </div>
+          </div>
+        </div>
+
+                                <div class="video-item fade-in">
+          <div class="video-thumb-wrap">
+            <a href="https://www.youtube.com" target="_blank">
+              <img src="assets/Isaiah_Falls-Florida_Baby.jpg" alt="Isaiah Falls - Florida Baby" />
+            </a>
+            <div class="video-meta">
+              <span class="video-artist">ISAIAH FALLS</span>
+              <span class="video-title">Florida Baby</span>
+            </div>
+          </div>
+        </div>
+
+                                <div class="video-item fade-in">
+          <div class="video-thumb-wrap">
+            <a href="https://www.youtube.com" target="_blank">
+              <img src="assets/Isaiah_Falls-Gold_On_My_Teeth.jpg" alt="Isaiah Falls - Gold On My Teeth" />
+            </a>
+            <div class="video-meta">
+              <span class="video-artist">ISAIAH FALLS</span>
+              <span class="video-title">Gold On My Teeth</span>
+            </div>
+          </div>
+        </div>
+
+                                <div class="video-item fade-in">
+          <div class="video-thumb-wrap">
+            <a href="https://www.youtube.com" target="_blank">
+              <img src="assets/Ej_Jones-Gas_Station_Love.jpg" alt="EJ Jones - Gas Station Love" />
+            </a>
+            <div class="video-meta">
+              <span class="video-artist">EJ JONES</span>
+              <span class="video-title">Gas Station Love</span>
+            </div>
+          </div>
+        </div>
+
+                                <div class="video-item fade-in">
+          <div class="video-thumb-wrap">
+            <a href="https://www.youtube.com" target="_blank">
+              <img src="assets/Ej_Jones-Too_Good.jpg" alt="EJ Jones - Too Good" />
+            </a>
+            <div class="video-meta">
+              <span class="video-artist">EJ JONES</span>
+              <span class="video-title">Too Good</span>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+            <!-- ══ PHOTO PAGE ══ -->
+    <section id="photo-page" class="page-section">
+      <div class="photo-grid">
+
+        <!-- Row 1: LB_B2 left + LB_B1 right -->
+        <div class="photo-row half">
+          <div class="photo-item">
+            <img src="assets/LB_B2.jpg" alt="Leather coat with gun" />
+          </div>
+          <div class="photo-item">
+            <img src="assets/LB_B1.jpg" alt="Leather coat standing smiling" />
+          </div>
+        </div>
+
+        <!-- Row 2: LB_B3 full width -->
+        <div class="photo-row full">
+          <div class="photo-item">
+            <img src="assets/LB_B3.jpg" alt="Leather coat kneeling" />
+          </div>
+        </div>
+
+        <!-- Row 3: LB_A1 left + LB_A2 right -->
+        <div class="photo-row half">
+          <div class="photo-item">
+            <img src="assets/LB_A1.jpg" alt="Hoodie hands down" />
+          </div>
+          <div class="photo-item">
+            <img src="assets/LB_A2.jpg" alt="Holding collar close up" />
+          </div>
+        </div>
+
+        <!-- Row 4: LB_C1 left + LB_C2 right -->
+        <div class="photo-row half">
+          <div class="photo-item">
+            <img src="assets/LB_C1.JPG" alt="Couch sitting film" />
+          </div>
+          <div class="photo-item">
+            <img src="assets/LB_C2.JPG" alt="Standing next to fan film" />
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ══ INFO PAGE ══ -->
+    <section id="info-page" class="page-section">
+      <div class="info-layout">
+
+        <!-- Bio column -->
+        <div class="info-bio fade-in">
+          <p>
+            ICESI is a director, photographer, and videographer based in New York City. Working across music, fashion, and commercial spheres, their work is defined by a precise, intimate visual language built on collaboration and trust with their subjects.
+          </p>
+          <p>
+            With a background in both digital and film photography and video production, ICESI brings a fast-turnaround, full-spectrum approach to every project — from concept through final edit. Their work spans music video direction, cover artwork, campaign photography, and creative direction across major and independent labels.
+          </p>
+          <p>
+            Available for commissions, collaborations, and creative direction inquiries.
+          </p>
+        </div>
+
+        <!-- Side details column -->
+        <div class="info-side fade-in">
+
+          <div class="info-row">
+            <span class="info-label">Instagram</span>
+            <span class="info-value"><a href="https://www.instagram.com/icesi" target="_blank">@icesi</a></span>
+          </div>
+
+          <div class="info-row">
+            <span class="info-label">Based</span>
+            <span class="info-value">New York City</span>
+          </div>
+
+          <div class="info-row">
+            <span class="info-label">Disciplines</span>
+            <span class="info-value">Direction · Photography · Video</span>
+          </div>
+
+          <div class="info-row">
+            <span class="info-label">Camera</span>
+            <span class="info-value">Sony FX3 · Digital · Film</span>
+          </div>
+
+          <div class="info-row">
+            <span class="info-label">Contact</span>
+            <span class="info-value"><a href="mailto:hello@icesi.co">hello@icesi.co</a></span>
+          </div>
+
+          <div class="info-row">
+            <span class="info-label">Representation</span>
+            <span class="info-value">Available</span>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ─── LIGHTBOX ─── -->
+  <div class="lightbox" id="lightbox">
+    <button class="lightbox-close" id="lightbox-close">Close</button>
+    <img class="lightbox-img" id="lightbox-img" src="" alt="" />
+  </div>
+
+
+  <!-- ─── HOT RELOAD (development only — remove before going live) ─── -->
+  <script>
+    (() => {
+      let lastMod = null;
+      setInterval(async () => {
+        try {
+          const res = await fetch(location.href, { method: 'HEAD', cache: 'no-cache' });
+          const mod = res.headers.get('last-modified');
+          if (lastMod && mod !== lastMod) location.reload();
+          lastMod = mod;
+        } catch {}
+      }, 800);
+    })();
+  </script>
+
+  <script>
+    /* ── PAGE NAVIGATION ── */
+    const pages = {
+      video: document.getElementById('video-page'),
+      photo: document.getElementById('photo-page'),
+      info:  document.getElementById('info-page'),
+    };
+
+    const navLinks = document.querySelectorAll('[data-page]');
+
+    function showPage(name) {
+      // Fade out current visible page
+      const current = document.querySelector('.page-section.visible');
+      if (current) {
+        current.classList.remove('visible');
+        setTimeout(() => {
+          current.classList.remove('active');
+          activatePage(name);
+        }, 350);
+      } else {
+        activatePage(name);
+      }
+    }
+
+    function activatePage(name) {
+      Object.entries(pages).forEach(([key, el]) => {
+        if (key === name) {
+          el.classList.add('active');
+          requestAnimationFrame(() => {
+            requestAnimationFrame(() => {
+              el.classList.add('visible');
+            });
+          });
+        } else {
+          el.classList.remove('active', 'visible');
+        }
+      });
+      navLinks.forEach(a => {
+        a.classList.toggle('active', a.dataset.page === name);
+      });
+      document.body.className = 'page-' + name;
+      window.scrollTo({ top: 0, behavior: 'instant' });
+      if (name === 'photo') setTimeout(initPhotoFades, 400);
+    }
+
+    navLinks.forEach(a => {
+      a.addEventListener('click', e => {
+        e.preventDefault();
+        showPage(a.dataset.page);
+      });
+    });
+
+    /* ── PHOTO FADE IN ── */
+    function initPhotoFades() {
+      const imgs = document.querySelectorAll('.photo-item img');
+
+      // Preload all images first, then observe
+      imgs.forEach(img => {
+        img.classList.remove('loaded');
+      });
+
+      const io = new IntersectionObserver((entries) => {
+        entries.forEach((entry, i) => {
+          const img = entry.target;
+          if (entry.isIntersecting) {
+            if (img.complete && img.naturalHeight !== 0) {
+              img.classList.add('loaded');
+            } else {
+              img.addEventListener('load', () => img.classList.add('loaded'), { once: true });
+            }
+          } else {
+            img.classList.remove('loaded');
+          }
+        });
+      }, { rootMargin: '0px', threshold: 0.05 });
+
+      imgs.forEach(img => io.observe(img));
+    }
+
+    /* ── LIGHTBOX ── */
+    const lightbox = document.getElementById('lightbox');
+    const lightboxImg = document.getElementById('lightbox-img');
+    const lightboxClose = document.getElementById('lightbox-close');
+
+    document.querySelectorAll('.photo-item img').forEach(img => {
+      img.addEventListener('click', (e) => {
+        // Set transform origin to where the click came from on screen
+        const rect = img.getBoundingClientRect();
+        const originX = ((rect.left + rect.width / 2) / window.innerWidth * 100).toFixed(1);
+        const originY = ((rect.top + rect.height / 2) / window.innerHeight * 100).toFixed(1);
+        lightboxImg.style.transformOrigin = originX + '% ' + originY + '%';
+
+        // Reset state before opening
+        lightboxImg.classList.remove('loaded');
+        lightboxImg.src = '';
+
+        // Show lightbox immediately, load image
+        lightbox.classList.add('open');
+        document.body.style.overflow = 'hidden';
+
+        // Set src and fade in image once loaded
+        const tempImg = new Image();
+        tempImg.onload = () => {
+          lightboxImg.src = tempImg.src;
+          lightboxImg.alt = img.alt;
+          requestAnimationFrame(() => {
+            requestAnimationFrame(() => {
+              lightboxImg.style.opacity = '1';
+              lightboxImg.style.transform = 'scale(1)';
+            });
+          });
+        };
+        tempImg.src = img.src;
+      });
+    });
+
+    function closeLightbox() {
+      lightboxImg.style.opacity = '';
+      lightboxImg.style.transform = '';
+      lightbox.classList.remove('open');
+      document.body.style.overflow = '';
+      setTimeout(() => { lightboxImg.src = ''; }, 400);
+    }
+
+    lightboxClose.addEventListener('click', closeLightbox);
+    lightbox.addEventListener('click', e => {
+      if (e.target === lightbox) closeLightbox();
+    });
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape') closeLightbox();
+    });
+
+
+    /* ── VIDEO SNAP + CLICK TO ADVANCE ── */
+    function initVideoSnap() {
+      const videoPage = document.getElementById('video-page');
+      const items = Array.from(document.querySelectorAll('#video-page .video-item'));
+      let currentIndex = 0;
+      let isScrolling = false;
+      let scrollTimer = null;
+
+      // Fade observer
+      const io = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('in-view');
+            currentIndex = items.indexOf(entry.target);
+          } else {
+            entry.target.classList.remove('in-view');
+          }
+        });
+      }, { root: videoPage, threshold: 0.5 });
+      items.forEach(item => io.observe(item));
+
+      function easeInOutQuart(t) {
+        return t < 0.5 ? 8 * t * t * t * t : 1 - Math.pow(-2 * t + 2, 4) / 2;
+      }
+
+      function smoothScrollTo(targetScrollTop, duration) {
+        if (isScrolling) return;
+        isScrolling = true;
+        const start = videoPage.scrollTop;
+        const change = targetScrollTop - start;
+        const startTime = performance.now();
+        function animate(now) {
+          const elapsed = now - startTime;
+          const progress = Math.min(elapsed / duration, 1);
+          videoPage.scrollTop = start + change * easeInOutQuart(progress);
+          if (progress < 1) {
+            requestAnimationFrame(animate);
+          } else {
+            videoPage.scrollTop = targetScrollTop;
+            isScrolling = false;
+          }
+        }
+        requestAnimationFrame(animate);
+      }
+
+      function goToIndex(index) {
+        if (isScrolling) return;
+        index = Math.max(0, Math.min(index, items.length - 1));
+        smoothScrollTo(index * videoPage.clientHeight, 1000);
+      }
+
+      // Snap to nearest on manual scroll end
+      videoPage.addEventListener('scroll', () => {
+        if (isScrolling) return;
+        clearTimeout(scrollTimer);
+        scrollTimer = setTimeout(() => {
+          const itemHeight = videoPage.clientHeight;
+          const scrollTop = videoPage.scrollTop;
+          const offset = scrollTop % itemHeight;
+          const snapIndex = offset > itemHeight * 0.5
+            ? Math.ceil(scrollTop / itemHeight)
+            : Math.floor(scrollTop / itemHeight);
+          goToIndex(Math.max(0, Math.min(snapIndex, items.length - 1)));
+        }, 150);
+      });
+
+      // Click white space to advance, loop at end
+      videoPage.addEventListener('click', (e) => {
+        if (e.target.tagName === 'IMG' || e.target.closest('a')) return;
+        goToIndex(currentIndex + 1 < items.length ? currentIndex + 1 : 0);
+      });
+    }
+
+    initVideoSnap();
+
+    // Show video page by default
+    showPage('video');
+  </script>
+
+</body>
+</html>
